@@ -90,7 +90,22 @@ const ChatPopup = ({
                         : "chat-message-received"
                     }`}
                   >
-                    <p className="text-sm">{message.content}</p>
+                    <p className="text-sm">
+                      {typeof message.content === "string" &&
+                      !message.content.startsWith("{") ? (
+                        <>{message.content}</>
+                      ) : (
+                        Object.keys(JSON.parse(message.content)).map((key) => (
+                          <div
+                            key={key}
+                            className="flex flex-col space-y-1 text-sm border-b border-border pb-2"
+                          >
+                            <p className="font-semibold uppercase">{key}</p>
+                            <p>{JSON.parse(message.content)[key]}</p>
+                          </div>
+                        ))
+                      )}
+                    </p>{" "}
                   </div>
                   <span
                     className={`text-xs text-muted-foreground mt-1 ${

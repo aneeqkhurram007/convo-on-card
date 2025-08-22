@@ -84,12 +84,12 @@
   
   .chat-message-sent {
     @apply bg-chat-sent text-chat-sent-foreground rounded-2xl rounded-br-md px-4 py-2;
-    @apply ml-auto max-w-[80%] shadow-sm;
+    @apply ml-auto w-fit shadow-sm;
   }
   
   .chat-message-received {
     @apply bg-chat-received text-chat-received-foreground rounded-2xl rounded-bl-md px-4 py-2;
-    @apply mr-auto max-w-[80%] shadow-sm;
+    @apply mr-auto w-fit shadow-sm;
   }
   
   .chat-input {
