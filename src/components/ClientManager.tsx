@@ -90,6 +90,9 @@ const ClientManager = () => {
           ) : (
             clients.map((client) => (
               <ClientCard
+                clientMessages={messages.filter(
+                  (message) => message.client_id === client.id
+                )}
                 key={client.id}
                 client={client}
                 onClick={handleClientClick}

@@ -1,12 +1,13 @@
-import { Client } from "@/types/client";
-import { Linkedin } from "lucide-react";
+import { Client, Message } from "@/types/client";
+import { Dot, Linkedin } from "lucide-react";
 
 interface ClientCardProps {
   client: Client;
   onClick: (client: Client) => void;
+  clientMessages: Message[];
 }
 
-const ClientCard = ({ client, onClick }: ClientCardProps) => {
+const ClientCard = ({ client, onClick, clientMessages }: ClientCardProps) => {
   const formatTimeAgo = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
@@ -35,7 +36,14 @@ const ClientCard = ({ client, onClick }: ClientCardProps) => {
   };
 
   return (
-    <div className="client-card group" onClick={() => onClick(client)}>
+    <div className="client-card group relative" onClick={() => onClick(client)}>
+      {client &&
+        new Date(client?.last_interaction) <
+          new Date(clientMessages[clientMessages.length - 1]?.created_at) && (
+          <div className="absolute -top-10 -right-10">
+            <Dot className="w-24 h-24 text-red-500" />
+          </div>
+        )}
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-xl font-semibold text-card-foreground group-hover:text-primary transition-colors">
           {client.name}
