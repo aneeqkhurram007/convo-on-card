@@ -174,7 +174,7 @@ export const useSupabaseClients = () => {
           {
             client_id: clientId,
             content,
-            is_sent: true,
+            is_sent: false,
           },
         ])
         .select()

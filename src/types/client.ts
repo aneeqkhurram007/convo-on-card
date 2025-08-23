@@ -24,3 +24,9 @@ export interface Message {
   timestamp: string;
   created_at: string;
 }
+export interface Reply {
+  id: number;
+  content: string;
+  primary_message: number;
+  created_at: string;
+}

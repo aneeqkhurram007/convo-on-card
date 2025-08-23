@@ -4,11 +4,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Send, X } from "lucide-react";
+
 import { useState, useEffect, useRef } from "react";
 import { Client, Message } from "@/types/client";
+import ReplyWindow from "./ReplyWindow";
 
 interface ChatPopupProps {
   client: Client | null;
@@ -25,8 +24,9 @@ const ChatPopup = ({
   messages,
   onSendMessage,
 }: ChatPopupProps) => {
-  const [messageInput, setMessageInput] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const [isReplyWindowOpen, setIsReplyWindowOpen] = useState(false);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -35,14 +35,6 @@ const ChatPopup = ({
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
-
-  const handleSendMessage = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!messageInput.trim() || !client) return;
-
-    onSendMessage(client.id, messageInput.trim());
-    setMessageInput("");
-  };
 
   const formatTime = (dateString: string) => {
     return new Date(dateString).toLocaleTimeString("en-US", {
@@ -78,9 +70,8 @@ const ChatPopup = ({
             clientMessages.map((message) => (
               <div
                 key={message.id}
-                className={`flex ${
-                  message.is_sent ? "justify-end" : "justify-start"
-                }`}
+                className={`flex justify-center`}
+                onClick={() => setIsReplyWindowOpen(true)}
               >
                 <div className="flex flex-col max-w-[80%]">
                   <div
@@ -88,7 +79,7 @@ const ChatPopup = ({
                       message.is_sent
                         ? "chat-message-sent"
                         : "chat-message-received"
-                    }`}
+                    } cursor-pointer`}
                   >
                     <p className="text-sm">
                       {typeof message.content === "string" &&
@@ -115,34 +106,17 @@ const ChatPopup = ({
                     {formatTime(message.timestamp)}
                   </span>
                 </div>
+                <ReplyWindow
+                  client={client}
+                  isOpen={isReplyWindowOpen}
+                  onClose={() => setIsReplyWindowOpen(false)}
+                  currentMessage={message}
+                />
               </div>
             ))
           )}
           <div ref={messagesEndRef} />
         </div>
-
-        {/* Message Input */}
-        <form
-          onSubmit={handleSendMessage}
-          className="p-4 border-t border-border"
-        >
-          <div className="flex space-x-2">
-            <Input
-              value={messageInput}
-              onChange={(e) => setMessageInput(e.target.value)}
-              placeholder="Type a message..."
-              className="flex-1 chat-input"
-            />
-            <Button
-              type="submit"
-              size="sm"
-              className="bg-primary text-primary-foreground hover:bg-primary-hover"
-              disabled={!messageInput.trim()}
-            >
-              <Send className="w-4 h-4" />
-            </Button>
-          </div>
-        </form>
       </DialogContent>
     </Dialog>
   );
