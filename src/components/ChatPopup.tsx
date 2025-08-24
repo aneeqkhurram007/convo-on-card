@@ -27,6 +27,7 @@ const ChatPopup = ({
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const [isReplyWindowOpen, setIsReplyWindowOpen] = useState(false);
+  const [currentMessage, setCurrentMessage] = useState<Message | null>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -68,51 +69,61 @@ const ChatPopup = ({
             </div>
           ) : (
             clientMessages.map((message) => (
-              <div
-                key={message.id}
-                className={`flex justify-center`}
-                onClick={() => setIsReplyWindowOpen(true)}
-              >
-                <div className="flex flex-col max-w-[80%]">
-                  <div
-                    className={`${
-                      message.is_sent
-                        ? "chat-message-sent"
-                        : "chat-message-received"
-                    } cursor-pointer`}
-                  >
-                    <p className="text-sm">
-                      {typeof message.content === "string" &&
-                      !message.content.startsWith("{") ? (
-                        <>{message.content}</>
-                      ) : (
-                        Object.keys(JSON.parse(message.content)).map((key) => (
-                          <div
-                            key={key}
-                            className="flex flex-col space-y-1 text-sm border-b border-border pb-2"
-                          >
-                            <p className="font-semibold uppercase">{key}</p>
-                            <p>{JSON.parse(message.content)[key]}</p>
-                          </div>
-                        ))
-                      )}
-                    </p>{" "}
+              <>
+                <div
+                  key={message.id}
+                  className={`flex justify-center`}
+                  onClick={() => {
+                    setCurrentMessage(message);
+                    setIsReplyWindowOpen(true);
+                  }}
+                >
+                  <div className="flex flex-col max-w-[80%]">
+                    <div
+                      className={`${
+                        message.is_sent
+                          ? "chat-message-sent"
+                          : "chat-message-received"
+                      } cursor-pointer`}
+                    >
+                      <p className="text-sm">
+                        {typeof message.content === "string" &&
+                        !message.content.startsWith("{") ? (
+                          <>{message.content}</>
+                        ) : (
+                          Object.keys(JSON.parse(message.content)).map(
+                            (key) => (
+                              <div
+                                key={key}
+                                className="flex flex-col space-y-1 text-sm border-b border-border pb-2"
+                              >
+                                <p className="font-semibold uppercase">{key}</p>
+                                <p>{JSON.parse(message.content)[key]}</p>
+                              </div>
+                            )
+                          )
+                        )}
+                      </p>{" "}
+                    </div>
+                    <span
+                      className={`text-xs text-muted-foreground mt-1 ${
+                        message.is_sent ? "text-right" : "text-left"
+                      }`}
+                    >
+                      {formatTime(message.timestamp)}
+                    </span>
                   </div>
-                  <span
-                    className={`text-xs text-muted-foreground mt-1 ${
-                      message.is_sent ? "text-right" : "text-left"
-                    }`}
-                  >
-                    {formatTime(message.timestamp)}
-                  </span>
                 </div>
                 <ReplyWindow
                   client={client}
                   isOpen={isReplyWindowOpen}
-                  onClose={() => setIsReplyWindowOpen(false)}
-                  currentMessage={message}
+                  onClose={() => {
+                    setIsReplyWindowOpen(false);
+                    setCurrentMessage(null);
+                  }}
+                  currentMessage={currentMessage}
                 />
-              </div>
+              </>
             ))
           )}
           <div ref={messagesEndRef} />

@@ -3,12 +3,12 @@ import React, { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { Send } from "lucide-react";
+import { Send, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 const ReplyWindow: React.FC<{
   isOpen: boolean;
-  onClose: () => void;
+  onClose: React.Dispatch<React.SetStateAction<boolean>>;
   currentMessage: Message;
   client: Client;
 }> = ({ isOpen, onClose, currentMessage, client }) => {
@@ -49,7 +49,6 @@ const ReplyWindow: React.FC<{
       .select()
       .single();
 
-    console.log(data);
     if (error) {
       console.error("Error sending message:", error);
     } else {
@@ -62,6 +61,11 @@ const ReplyWindow: React.FC<{
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="flex flex-col max-h-[500px] overflow-y-auto">
+        <DialogHeader className="flex flex-row items-center justify-between p-4 border-b border-border">
+          <DialogTitle className="text-foreground text-lg">
+            {client.name} Replies
+          </DialogTitle>
+        </DialogHeader>
         {replies.map((reply) => (
           <div className="flex flex-col rounded-md p-2 bg-black" key={reply.id}>
             <p className="text-sm">{reply?.content}</p>
